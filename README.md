@@ -45,7 +45,7 @@ Urban heat disproportionately affects low-income communities with limited access
 ## 🧰 Tools & Technologies
 
 - **Python**: Pandas, GeoPandas, Matplotlib, Seaborn
-- **Mapping**: Folium, QGIS (optional)
+- **Mapping**: Folium, QGIS
 - **Environment**: Google Colab, GitHub
 
 ---
