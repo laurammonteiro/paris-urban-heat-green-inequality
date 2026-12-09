@@ -1,79 +1,64 @@
 # 🌍 Paris Urban Heat & Green Space Inequality
 
-A data-driven exploration of how green space distribution and income disparities influence exposure to urban heat in Paris.
+**Who lives in Paris's heat islands?** An analysis of summer surface temperature, green space and income across 870 Paris neighbourhoods (INSEE IRIS), using 20 cloud-free Landsat summer scenes from 2015–2025.
 
-This project combines open geospatial data, socioeconomic indicators, and climate-relevant metrics to map and measure environmental inequality across the city's 20 arrondissements. The goal is to identify vulnerable communities and support more equitable urban planning.
+📄 **[Read the full report → REPORT.md](REPORT.md)**
 
----
-
-## 📌 Project Objectives
-
-- Quantify green space per arrondissement
-- Compare green coverage to median disposable income and poverty rate
-- Map urban cooling zones ("îlots de fraîcheur") across Paris
-- Explore lived experience through field visits to selected neighborhoods
-- Support public awareness of climate inequality in urban environments
+![Income, green space and heat across Paris](figures/03_three_maps.png)
 
 ---
 
-## 🗺️ Why This Matters
+## 🔎 Key findings
 
-Urban heat is often assumed to fall hardest on low-income communities with limited access to green or shaded areas. Paris, like many cities, is experiencing more frequent heatwaves, so it matters to test that assumption with data, identify the areas most at risk, and design better resilience strategies.
-
----
-
-## 🔎 Key Findings (notebook 02)
-
-Analysis at the level of ~870 inhabited IRIS (INSEE neighbourhood units), not just the 20 arrondissements:
-
-- **The starting hypothesis was not supported.** Lower-income IRIS have slightly *more* green and cooling space within 300 m, not less (Spearman ρ ≈ −0.23 for green space, ≈ −0.12 for cooling zones; bootstrap 95% CIs exclude zero; permutation p < 0.001).
-- **Location explains it.** Once distance to the city centre is controlled for, income no longer predicts access (regression with arrondissement-clustered standard errors). Green space follows Paris's centre–edge urban form more than its income map.
-- **Strong spatial clustering** (Moran's I ≈ 0.4 for green/cooling cover, ≈ 0.7 for income), so neighbouring areas are not independent observations.
-- **PCA** shows that income and green access vary independently, so any combined vulnerability index involves a value judgement. An equal-weight index is used and stated explicitly.
-- **K-means** identifies three neighbourhood types. A **bootstrap** of the arrondissement ranking shows the extremes are robust (10e, 2e, 9e most vulnerable; 7e, 16e least) but the middle ranks are not.
-- **Next step:** replace green cover (a proxy) with satellite land-surface temperature during heatwaves, and add housing and age-structure data.
+- **Heat in Paris is not associated with income.** Spearman ρ = 0.02 (95% CI −0.05 to 0.09) between median income and relative summer surface temperature.
+- **Heat is strongly associated with green space.** Each extra 10 percentage points of green space within 300 m is associated with surfaces **~0.5–0.7 °C cooler**, robust to controls for income and location and to a spatial error model. The least-green fifth of neighbourhoods is **1.3 °C hotter** than the greenest fifth.
+- **Heat follows urban form.** The hottest areas are the dense, mineral core (9e, 3e, 2e, 10e, 11e), and the pattern is stable across summers (median rank correlation between scenes 0.88).
+- **Priority areas:** 46 neighbourhoods are both in the hottest quarter and the lowest-income quarter, concentrated in the 18e, 20e, 10e, 11e and 13e. These are natural first targets for greening.
+- The starting hypothesis (low-income areas are hotter) was **tested and rejected**; see the report for the discussion.
 
 ## 📐 Methods
 
-Statistical inference (bootstrap confidence intervals, permutation tests), OLS regression with robust and clustered standard errors, spatial autocorrelation (Moran's I), PCA and k-means clustering, applying methods from the **MITx MicroMasters in Statistics and Data Science**.
+Bootstrap confidence intervals and permutation tests · OLS with robust and cluster-robust standard errors · spatial autocorrelation (Moran's I) · spatial error regression (PySAL) · PCA · k-means clustering · bootstrap uncertainty for rankings · satellite remote sensing (Landsat 8/9 Collection 2 Level-2, cloud-masked).
 
----
+These methods apply the coursework of the **MITx MicroMasters program in Statistics and Data Science** (Probability; Fundamentals of Statistics; Machine Learning with Python).
 
-## 📂 Folder Structure
+## 📂 Repository structure
 
-/data → Cleaned and raw CSV/GeoJSON files
-/notebook → 01: data loading, cleaning and maps · 02: statistical analysis and machine learning
-/scripts → Modular Python scripts (e.g., merge, metrics)
-/figures → Maps, charts, and visual assets
+```
+notebook/
+  01_data_preparation.ipynb          build the IRIS-level dataset
+  02_land_surface_temperature.ipynb  satellite heat per IRIS (Landsat, needs internet)
+  03_exploration_maps.ipynb          maps and arrondissement summary
+  04_statistical_inference.ipynb     correlations, regression, spatial models
+  05_machine_learning.ipynb          PCA, clustering, priority areas, rankings
+scripts/
+  paris_heat.py                      shared data, statistics and plotting functions
+  lst_landsat.py                     Landsat search, cloud masking and zonal statistics
+data/                                raw inputs
+data/processed/                      analysis dataset and every results table
+figures/                             all figures (PNG)
+REPORT.md                            written report
+```
 
----
+Every notebook opens in Google Colab and runs top to bottom. Notebooks 03–05 read the processed data, so they don't need to rerun the satellite step.
 
-## 🗃️ Datasets Used
+## 🗃️ Data
 
-| Dataset                        | Source & Description                                   |
-|-------------------------------|--------------------------------------------------------|
-| `espaces_verts.geojson`       | [opendata.paris.fr](https://opendata.paris.fr/explore/dataset/espaces_verts/export/) – Green space polygons in Paris |
-| `ilots_de_fraicheur.geojson`  | [opendata.paris.fr](https://opendata.paris.fr/explore/dataset/ilots-de-fraicheur-espaces-verts-frais/) – Urban cooling zones |
-| `arrondissements.geojson`     | [opendata.paris.fr](https://opendata.paris.fr/explore/dataset/arrondissements/export/) – Official admin boundaries |
-| `income_paris_2018.csv`       | [INSEE – FiLoSoFi dataset](https://www.insee.fr/en/statistiques/6443358) – Median disposable income & poverty in 2018 |
+| Dataset | Source |
+|---|---|
+| Median disposable income and poverty rate per IRIS, 2018 | [INSEE – FiLoSoFi](https://www.insee.fr/en/statistiques/6443358) |
+| IRIS boundaries | IGN / INSEE (`data/iris.geojson`) |
+| Green spaces | [opendata.paris.fr – espaces verts](https://opendata.paris.fr/explore/dataset/espaces_verts/) |
+| Cooling zones (*îlots de fraîcheur*) | [opendata.paris.fr – îlots de fraîcheur](https://opendata.paris.fr/explore/dataset/ilots-de-fraicheur-espaces-verts-frais/) |
+| Arrondissement boundaries | [opendata.paris.fr – arrondissements](https://opendata.paris.fr/explore/dataset/arrondissements/) |
+| Land surface temperature | USGS Landsat 8/9 Collection 2 Level-2, via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) |
 
----
+## 🧰 Tools
 
-## 🧰 Tools & Technologies
+Python (pandas, GeoPandas, NumPy, SciPy, statsmodels, scikit-learn, PySAL/spreg, rasterio, pystac-client) · Google Colab · GitHub
 
-- **Python**: Pandas, GeoPandas, Matplotlib, Seaborn, SciPy, statsmodels, scikit-learn
-- **Mapping**: Folium, QGIS
-- **Environment**: Google Colab, GitHub
+## 🙋 About the author
 
----
+**Laura Monteiro**: financial analyst and founder of Athenas Finance, a consultancy for small and medium-sized businesses. Background in public policy (Universidade de Brasília) and quantitative methods (MITx MicroMasters coursework in Statistics and Data Science). Focused on urban climate resilience and social inclusion in cities.
 
-## 🙋 About the Author
-
-**Laura Monteiro**  
-Brazilian financial analyst transitioning into data science and climate impact research.  
-Passionate about sustainability, inequality, and AI for public good.
-
-- 📍 Based in Paris (for this project)
-- 🌱 Focused on urban climate resilience
-- 🌎 LinkedIn: [linkedin.com/in/laurammonteiro](https://linkedin.com/in/laurammonteiro)
-
+🌎 [linkedin.com/in/laurammonteiro](https://linkedin.com/in/laurammonteiro)
